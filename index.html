@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<script src="https://tapi.bale.ai/miniapp.js?3"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>دلفین</title>
+<style>
+:root{--bg:#0f1020;--card:#1a1b33;--card2:#23244a;--txt:#f1f1ff;--mut:#a3a4c8;--acc:#8b5cf6;--acc2:#22d3ee;--ok:#34d399;--warn:#fbbf24;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Vazirmatn,"IRANSans",Tahoma,system-ui,sans-serif;font-size:15px}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+header .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:22px}
+header h1{font-size:18px;margin:0}header small{color:var(--mut);display:block;font-size:12px}
+main{padding:8px 14px 96px}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff10}.row:last-child{border:0}
+.mut{color:var(--mut);font-size:13px}
+.bar{height:7px;background:#ffffff14;border-radius:9px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#14152bcc;backdrop-filter:blur(12px);border-top:1px solid #ffffff12;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:20px;font-weight:normal}nav button.on{color:var(--txt)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:bold;color:#fff;background:linear-gradient(135deg,var(--acc),#6d28d9);margin-top:8px}
+.btn.sec{background:var(--card2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{background:var(--card);border-radius:var(--r);padding:14px;text-align:center;border:1px solid transparent}
+.tool b{font-size:28px;display:block}.tool span{display:block;margin-top:6px;font-weight:bold}.tool small{color:var(--mut);font-size:11px}
+textarea,input{width:100%;background:var(--card2);color:var(--txt);border:1px solid #ffffff18;border-radius:12px;padding:10px;font:inherit;resize:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card2);border:1px solid #ffffff18;color:var(--txt);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px}
+.chip.on{background:var(--acc);border-color:var(--acc)}
+#msgs{display:flex;flex-direction:column;gap:8px;min-height:50vh}
+.m{max-width:86%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;line-height:1.7}
+.m.user{align-self:flex-start;background:linear-gradient(135deg,var(--acc),#6d28d9);border-bottom-right-radius:4px}
+.m.assistant{align-self:flex-end;background:var(--card);border-bottom-left-radius:4px}
+.typing{align-self:flex-end;color:var(--mut);font-size:13px}
+#composer{position:fixed;bottom:62px;left:0;right:0;display:flex;gap:8px;padding:8px 12px;background:var(--bg)}
+#composer textarea{height:44px}#composer button{width:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:20px}
+.imgs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.imgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.plan{border:1px solid #ffffff14}.plan.cur{border-color:var(--acc)}
+.plan ul{margin:6px 0 0;padding-inline-start:18px;color:var(--mut);font-size:13px;line-height:1.9}
+.price{font-weight:bold;color:var(--acc2)}.old{color:var(--mut);text-decoration:line-through;font-size:12px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;font-size:13px;display:none;z-index:9}
+.ticket{border-right:3px solid var(--acc);padding-right:10px;margin:8px 0}
+#err{padding:40px 20px;text-align:center;display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">🐬</div><div><h1>دلفین</h1><small id="hello">در حال اتصال...</small></div></header>
+<div id="err" class="card"></div>
+<main id="app">
+ <!-- Chat -->
+ <section class="tab on" id="t-chat">
+  <div id="msgs"><div class="mut" style="text-align:center">در حال بارگذاری گفتگو...</div></div>
+  <div style="height:70px"></div>
+  <div id="composer"><textarea id="inp" placeholder="پیامت رو بنویس..."></textarea><button id="sendBtn">➤</button></div>
+ </section>
+ <!-- Tools -->
+ <section class="tab" id="t-tools">
+  <div class="grid">
+   <div class="tool" data-tool="image"><b>🎨</b><span>ساخت تصویر</span><small>از روی توضیح</small></div>
+   <div class="tool" data-tool="tts"><b>🔊</b><span>متن به صوت</span><small>خوندن متن با صدا</small></div>
+   <div class="tool" data-tool="music"><b>🎵</b><span>ساخت آهنگ</span><small>آهنگ اختصاصی</small></div>
+   <div class="tool" data-tool="edit"><b>🖌</b><span>ویرایش تصویر</span><small>عکس رو تو چت بفرست</small></div>
+   <div class="tool" data-tool="stt"><b>🗣</b><span>صوت به متن</span><small>ویس رو تو چت بفرست</small></div>
+   <div class="tool" data-tool="new"><b>💬</b><span>گفتگوی جدید</span><small>شروع از صفر</small></div>
+  </div>
+  <div class="card" id="toolForm" style="display:none;margin-top:12px">
+   <h3 id="toolTitle"></h3><textarea id="toolInp" rows="4"></textarea>
+   <button class="btn" id="toolGo">انجام بده</button>
+   <p class="mut">نتیجه تو چت بله برات ارسال میشه و اینجا هم تو تب چت دیده میشه.</p>
+  </div>
+  <div class="card" style="margin-top:12px"><h3>🖼 تصاویر اخیر</h3><div class="imgs" id="imgs"><span class="mut">هنوز تصویری نیست.</span></div></div>
+ </section>
+ <!-- Account -->
+ <section class="tab" id="t-acc">
+  <div class="card"><h3>👤 حساب کاربری</h3><div id="accInfo" class="mut">...</div></div>
+  <div class="card"><h3>📊 مصرف امروز</h3><div id="usage"></div></div>
+  <div class="card"><h3>🛍 پلن‌ها</h3><div id="plans"></div></div>
+  <div class="card"><h3>🎁 دعوت دوستان</h3><p class="mut" id="refInfo"></p><input id="refUrl" readonly><button class="btn sec" id="copyRef">کپی لینک دعوت</button></div>
+ </section>
+ <!-- Persona -->
+ <section class="tab" id="t-per">
+  <div class="card"><h3>🎭 لحن</h3><div class="chips" id="tone"></div></div>
+  <div class="card"><h3>📏 طول جواب</h3><div class="chips" id="len"></div></div>
+  <div class="card"><h3>😀 ایموجی</h3><div class="chips" id="emo"></div></div>
+  <div class="card"><h3>✍️ دستور دلخواه</h3><textarea id="custom" rows="3" maxlength="300" placeholder="مثلاً: منو علی صدا کن، مثل یه معلم صبور توضیح بده"></textarea></div>
+  <button class="btn" id="savePer">ذخیره تنظیمات</button>
+  <button class="btn sec" id="resetPer">بازگشت به پیش‌فرض</button>
+ </section>
+ <!-- Support -->
+ <section class="tab" id="t-sup">
+  <div class="card"><h3>📝 ثبت تیکت</h3><textarea id="tk" rows="4" placeholder="مشکل یا پیشنهادت رو بنویس..."></textarea><button class="btn" id="tkGo">ارسال تیکت</button></div>
+  <div class="card"><h3>📚 سوابق</h3><div id="tickets" class="mut">...</div></div>
+ </section>
+</main>
+<nav>
+ <button data-t="chat" class="on"><b>💬</b>چت</button>
+ <button data-t="tools"><b>🧰</b>ابزارها</button>
+ <button data-t="acc"><b>👤</b>حساب</button>
+ <button data-t="per"><b>🎛</b>شخصی‌سازی</button>
+ <button data-t="sup"><b>🎧</b>پشتیبانی</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const API="https://nluglwvpblviqkuxztld.supabase.co/functions/v1/dolphin-miniapp";
+const WA=(window.Bale&&window.Bale.WebApp)||(window.Telegram&&window.Telegram.WebApp)||null;
+const INIT=WA?WA.initData:"";
+try{WA&&WA.ready();WA&&WA.expand&&WA.expand()}catch(e){}
+const $=s=>document.querySelector(s);const fa=n=>Number(n||0).toLocaleString("fa-IR");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2600)}
+async function api(action,data={}){const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json","x-init-data":INIT},body:JSON.stringify({action,...data})});const j=await r.json().catch(()=>({ok:false,error:"net"}));if(!j.ok)throw new Error(j.error||"err");return j}
+function fail(msg){$("#err").style.display="block";$("#err").innerHTML=msg;$("#app").style.display="none";document.querySelector("nav").style.display="none"}
+let ME=null,lastCount=0,waiting=false,pollT=null;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t));$("#composer").style.display=b.dataset.t==="chat"?"flex":"none";if(b.dataset.t==="sup")loadTickets();if(b.dataset.t==="acc")loadMe();if(b.dataset.t==="tools")loadHistory()});
+// Chat
+function renderMsgs(list){const box=$("#msgs");if(!list.length){box.innerHTML='<div class="mut" style="text-align:center;margin-top:30px">سلام! هر سؤالی داری بپرس 🐬</div>';return}
+ box.innerHTML=list.map(m=>`<div class="m ${m.role==="user"?"user":"assistant"}">${esc(m.content)}</div>`).join("")+(waiting?'<div class="typing">دلفین داره می‌نویسه...</div>':"");window.scrollTo(0,document.body.scrollHeight)}
+async function loadHistory(){try{const h=await api("history");const msgs=h.messages.filter(m=>m.role==="user"||m.role==="assistant");
+ if(waiting&&msgs.length&&msgs[msgs.length-1].role==="assistant"&&msgs.length>lastCount)waiting=false;
+ lastCount=msgs.length;renderMsgs(msgs);
+ $("#imgs").innerHTML=h.images.length?h.images.map(i=>`<a href="${esc(i.url)}" target="_blank"><img src="${esc(i.url)}" alt=""></a>`).join(""):'<span class="mut">هنوز تصویری نیست.</span>'}catch(e){}}
+function startPoll(){clearInterval(pollT);let n=0;pollT=setInterval(async()=>{n++;await loadHistory();if(!waiting||n>60)clearInterval(pollT)},2500)}
+async function sendText(t){if(!t)return;waiting=true;const box=$("#msgs");if(box.querySelector(".mut"))box.innerHTML="";box.insertAdjacentHTML("beforeend",`<div class="m user">${esc(t)}</div><div class="typing">دلفین داره می‌نویسه...</div>`);window.scrollTo(0,document.body.scrollHeight);lastCount++;
+ try{await api("send",{text:t});startPoll()}catch(e){waiting=false;toast("ارسال نشد، دوباره امتحان کن")}}
+$("#sendBtn").onclick=()=>{const t=$("#inp").value.trim();$("#inp").value="";sendText(t)};
+$("#inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#sendBtn").click()}});
+// Tools
+const TOOLS={image:{t:"🎨 ساخت تصویر",ph:"چی بسازم؟ مثلاً: یه پورشه قرمز کنار دریا در غروب",fmt:x=>"یه تصویر بساز: "+x},tts:{t:"🔊 متن به صوت",ph:"متنی که باید خونده بشه",fmt:x=>"این متن رو به صوت تبدیل کن: "+x},music:{t:"🎵 ساخت آهنگ",ph:"موضوع و سبک آهنگ، مثلاً: آهنگ شاد پاپ درباره دریا",cmd:"🎵 ساخت آهنگ"}};
+let curTool=null;
+document.querySelectorAll(".tool").forEach(el=>el.onclick=async()=>{const k=el.dataset.tool;
+ if(k==="edit"||k==="stt"){try{await api("command",{command:k==="edit"?"🖌 ویرایش تصویر":"🗣 صوت به متن"});toast(k==="edit"?"حالا عکست رو تو چت بفرست":"حالا ویست رو تو چت بفرست");setTimeout(()=>WA&&WA.close&&WA.close(),900)}catch(e){toast("خطا")}return}
+ if(k==="new"){try{await api("command",{command:"💬 گفتگوی جدید"});toast("گفتگوی جدید شروع شد");lastCount=0;setTimeout(loadHistory,1500)}catch(e){toast("خطا")}return}
+ curTool=k;$("#toolForm").style.display="block";$("#toolTitle").textContent=TOOLS[k].t;$("#toolInp").placeholder=TOOLS[k].ph;$("#toolInp").value="";$("#toolInp").focus()});
+$("#toolGo").onclick=async()=>{const v=$("#toolInp").value.trim();if(!v||!curTool)return;const T=TOOLS[curTool];
+ try{if(T.cmd){await api("command",{command:T.cmd,followup:v})}else{await api("send",{text:T.fmt(v)})}waiting=true;toast("در صف انجام قرار گرفت ✅");$("#toolForm").style.display="none";startPoll()}catch(e){toast("خطا در ارسال")}};
+// Account
+const PLANS=[{id:"free",n:"🆓 رایگان",p:"بدون هزینه",f:["۲۰ چت در روز","۱ تحلیل تصویر در روز","۱ ساخت/ویرایش تصویر در روز","۱۰ دقیقه صوت و متن"]},{id:"economy",n:"💠 اقتصادی",p:"۵۷٬۸۰۰ تومان / ۳۰ روز",o:"۲۸۹٬۰۰۰",f:["۱۰۰ چت در روز","۶ تحلیل تصویر در روز","۵ ساخت/ویرایش تصویر در روز","۱ آهنگ در ماه","۳ ساعت صوت و متن"]},{id:"professional",n:"💎 حرفه‌ای",p:"۱۱۹٬۸۰۰ تومان / ۳۰ روز",o:"۵۹۹٬۰۰۰",f:["۲۵۰ چت در روز","۱۲ تحلیل تصویر در روز","۸ ساخت/ویرایش تصویر در روز","۵ آهنگ در ماه","۳۰ ساعت صوت و متن"]}];
+function bar(label,used,max){const pct=max?Math.min(100,Math.round(used/max*100)):100;return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>${label}</span><span class="mut">${fa(used)} از ${max?fa(max):"—"}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
+async function loadMe(){try{ME=await api("me");const u=ME.user,p=ME.plan;$("#hello").textContent="سلام "+(u.first_name||"دوست من")+" 👋";
+ $("#accInfo").innerHTML=`<div class="row"><span>نام</span><b>${esc(u.first_name||"-")}</b></div><div class="row"><span>شناسه</span><b>${esc(u.id)}</b></div><div class="row"><span>پلن فعلی</span><b>${esc(p.name)}</b></div>${p.expires_at?`<div class="row"><span>انقضا</span><b>${new Date(p.expires_at).toLocaleDateString("fa-IR")}</b></div>`:""}<div class="row"><span>موجودی کیف پول</span><b>${fa(u.balance_toman)} تومان</b></div>`;
+ const us=ME.usage;$("#usage").innerHTML=bar("💬 چت",us.chat,p.chat)+bar("🔍 تحلیل تصویر",us.analysis,p.analysis)+bar("🎨 ساخت/ویرایش تصویر",us.images,p.images)+bar("🎙 صوت و متن (دقیقه)",us.audio_minutes,p.audio_minutes)+bar("🎵 آهنگ این ماه",us.music_month,p.music_month);
+ $("#plans").innerHTML=PLANS.map(x=>`<div class="card plan ${x.id===p.id?"cur":""}" style="background:var(--card2)"><div style="display:flex;justify-content:space-between;align-items:center"><b>${x.n}</b>${x.id===p.id?'<span class="chip on" style="padding:3px 10px">فعلی</span>':""}</div><div><span class="price">${x.p}</span> ${x.o?`<span class="old">${x.o}</span>`:""}</div><ul>${x.f.map(f=>`<li>${f}</li>`).join("")}</ul>${x.id!=="free"?`<button class="btn buy">خرید ${x.n.slice(2)}</button>`:""}</div>`).join("");
+ document.querySelectorAll(".buy").forEach(b=>b.onclick=async()=>{try{await api("command",{command:"🛍 خرید اشتراک"});toast("فاکتور پلن‌ها تو چت ارسال شد");setTimeout(()=>WA&&WA.close&&WA.close(),900)}catch(e){toast("خطا")}});
+ $("#refInfo").textContent=`تا الان ${fa(ME.referrals)} نفر با لینک تو عضو شدن.`;$("#refUrl").value=ME.referral_url;renderPersona(ME.persona)}catch(e){handleErr(e)}}
+$("#copyRef").onclick=async()=>{try{await navigator.clipboard.writeText($("#refUrl").value);toast("کپی شد ✅")}catch(e){$("#refUrl").select();document.execCommand("copy");toast("کپی شد ✅")}};
+// Persona
+const TONE=[["friendly","😊 صمیمی"],["formal","🎩 رسمی"],["funny","😄 شوخ"],["expert","🧠 تخصصی"]],LEN=[["short","⚡ کوتاه"],["balanced","⚖️ متعادل"],["long","📚 مفصل"]],EMO=[[true,"روشن"],[false,"خاموش"]];
+let PER={tone:"friendly",length:"balanced",emoji:true,custom:""};
+function chips(id,opts,key){$(id).innerHTML=opts.map(([v,l])=>`<button class="chip ${PER[key]===v?"on":""}" data-v="${v}">${l}</button>`).join("");$(id).querySelectorAll(".chip").forEach(c=>c.onclick=()=>{let v=c.dataset.v;if(key==="emoji")v=v==="true";PER[key]=v;chips(id,opts,key)})}
+function renderPersona(p){PER={...PER,...p};chips("#tone",TONE,"tone");chips("#len",LEN,"length");chips("#emo",EMO,"emoji");$("#custom").value=PER.custom||""}
+$("#savePer").onclick=async()=>{PER.custom=$("#custom").value.trim();try{const r=await api("persona",{persona:PER});renderPersona(r.persona);toast("ذخیره شد ✅")}catch(e){toast("ذخیره نشد")}};
+$("#resetPer").onclick=async()=>{try{const r=await api("persona",{persona:{}});renderPersona(r.persona);toast("به حالت پیش‌فرض برگشت")}catch(e){toast("خطا")}};
+// Support
+async function loadTickets(){try{const r=await api("tickets");$("#tickets").innerHTML=r.tickets.length?r.tickets.map(t=>`<div class="ticket"><div>${esc(t.message||"")}</div><div class="mut">${new Date(t.created_at).toLocaleDateString("fa-IR")} · ${t.admin_reply?"پاسخ داده شد":"در انتظار پاسخ"}</div>${t.admin_reply?`<div style="margin-top:4px;color:var(--ok)">↩️ ${esc(t.admin_reply)}</div>`:""}</div>`).join(""):"هنوز تیکتی ثبت نکردی."}catch(e){$("#tickets").textContent="بارگذاری نشد."}}
+$("#tkGo").onclick=async()=>{const v=$("#tk").value.trim();if(v.length<3)return toast("متن تیکت کوتاهه");try{await api("command",{command:"📝 ثبت تیکت",followup:v});$("#tk").value="";toast("تیکت ثبت شد ✅");setTimeout(loadTickets,4000)}catch(e){toast("ثبت نشد")}};
+function handleErr(e){const m=String(e&&e.message||e);if(m==="auth")fail("<h3>🔒</h3>این صفحه رو فقط از داخل ربات دلفین در بله باز کن.");else if(m==="not_registered")fail("<h3>👋</h3>اول تو ربات دلفین /start بزن و حسابت رو فعال کن.");else if(m==="banned")fail("حساب شما مسدود است.");else toast("اتصال برقرار نشد")}
+(async()=>{if(!INIT){fail("<h3>🔒</h3>این صفحه رو فقط از داخل ربات دلفین در بله باز کن.");return}await loadMe();if(ME)loadHistory()})();
+</script>
+</body>
+</html>
